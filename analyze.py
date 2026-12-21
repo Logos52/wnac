@@ -9,7 +9,8 @@ import json
 import os
 import sys
 
-from ledger import build_insights, usable_txn
+from ledger import build_insights
+from ledger_rows import usable_txn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 

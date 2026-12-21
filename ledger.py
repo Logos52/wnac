@@ -1,14 +1,11 @@
-"""Budget math behind analyze.py.
-
-Override rules are normalized once: non-text and blank rules drop, and match text is stripped.
-Rows and accounts that cannot be totaled are ignored. A valid ledger keeps the same totals.
-"""
+"""Budget math behind analyze.py."""
 import calendar
 import datetime
 from collections import defaultdict
 
 import brain
 from ledger_out import assemble
+from ledger_rows import keep_usable, normalize_rules
 
 
 def dollars_to_cents(amount):
@@ -32,59 +29,6 @@ def non_spend_names(cfg):
 def mark_applied(categories, threshold):
     for row in categories.values():
         row["applied"] = bool(row["category"]) and row["confidence"] >= threshold
-
-
-def normalize_rules(rules):
-    if not isinstance(rules, list):
-        return []
-    out = []
-    for rule in rules:
-        if not isinstance(rule, dict):
-            continue
-        raw = rule.get("match")
-        category = rule.get("category")
-        if not isinstance(raw, str) or not isinstance(category, str):
-            continue
-        raw = raw.strip()
-        category = category.strip()
-        if raw == "" or category == "":
-            continue
-        out.append({"match": raw, "category": category})
-    return out
-
-
-def usable_txn(txn):
-    if not isinstance(txn, dict):
-        return False
-    try:
-        hash(txn["id"])
-    except (KeyError, TypeError):
-        return False
-    if "payee" not in txn or "account" not in txn or "starting_balance" not in txn:
-        return False
-    if not isinstance(txn.get("date"), str):
-        return False
-    amount = txn.get("amount_cents")
-    if isinstance(amount, bool) or not isinstance(amount, (int, float)):
-        return False
-    return True
-
-
-def usable_account(account):
-    if not isinstance(account, dict):
-        return False
-    if "name" not in account or "balance_cents" not in account:
-        return False
-    balance = account["balance_cents"]
-    if isinstance(balance, bool) or not isinstance(balance, (int, float)):
-        return False
-    return True
-
-
-def keep_usable(data):
-    accounts = [row for row in data.get("accounts") or [] if usable_account(row)]
-    transactions = [row for row in data.get("transactions") or [] if usable_txn(row)]
-    return {"accounts": accounts, "transactions": transactions}
 
 
 def apply_overrides(data, categories, rules):
