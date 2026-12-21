@@ -26,7 +26,7 @@ class ImportOracleTest(unittest.TestCase):
 
     def test_invalid_dates_are_none(self):
         mod = load_importer()
-        for bad in (20260231, 20261301, 20260001, 0, -5, None, "nope", 100000101):
+        for bad in (20260231, 20261301, 20260001, 0, -5, None, "nope", 100000101, float("inf")):
             assert mod.safe_iso(bad) is None
 
     def test_random_integers_are_safe(self):

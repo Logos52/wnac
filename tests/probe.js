@@ -84,6 +84,7 @@
       accounts: accounts,
       hero: hero,
       strokes: strokes,
+      spendText: spend.innerText,
       catRows: rowsOf(findCard("Top categories")),
       catView: rowsOf(document.getElementById("view-categories")),
       recent: recent,

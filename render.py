@@ -9,7 +9,7 @@ import os
 import re
 import sys
 
-from render_css import CAT_HUE, COMPONENT_CSS
+from render_css import COMPONENT_CSS
 from render_md import md2html
 from render_tpl_a import PART as TEMPLATE_A
 from render_tpl_b import PART as TEMPLATE_B
@@ -42,7 +42,7 @@ def journal_entries(here):
 
 
 def js_embed(obj):
-    return json.dumps(obj).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    return json.dumps(obj).replace("<", "\\u003c")
 
 
 def fill(bundle):
@@ -52,7 +52,6 @@ def fill(bundle):
             .replace("/*COMPONENT*/", COMPONENT_CSS)
             .replace("/*DATA*/", js_embed(bundle["data"]))
             .replace("/*INS*/", js_embed(bundle["ins"]))
-            .replace("/*CATHUE*/", js_embed(CAT_HUE))
             .replace("/*JOURNAL*/", js_embed(bundle["journal"]))
             .replace("/*STAMP*/", stamp))
 

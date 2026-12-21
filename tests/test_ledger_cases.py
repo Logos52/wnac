@@ -53,6 +53,15 @@ class LedgerCaseTest(unittest.TestCase):
         out = build_insights(data, plain_cfg(), [])
         assert out["budget"]["spent_cents"] == 300
 
+    def test_malformed_override_is_skipped(self):
+        data = book([row("cafe", "2026-01-03", "Cafe", "Checking", -300, False)])
+        rules = [{}, {"match": None, "category": "Fees"}, {"match": "cafe", "category": None},
+                 {"match": "cafe", "category": ""}, {"match": 3, "category": "Fees"},
+                 {"category": "Fees"}, {"match": "cafe", "category": "Travel"}]
+        out = build_insights(data, plain_cfg(), rules)
+        assert out["categories"]["cafe"]["category"] == "Travel"
+        assert out["categories"]["cafe"]["applied"] is True
+
     def test_blank_override_does_not_win(self):
         data = book([row("cafe", "2026-01-03", "Cafe", "Checking", -300, False)])
         rules = [{"match": "", "category": "Fees"}, {"match": "cafe", "category": "Travel"}]
