@@ -66,10 +66,16 @@ def is_spend(txn, category, blocked):
     return True
 
 
-def spend_by_month(data, categories, blocked):
+def spend_flags(pack):
+    data, categories, blocked = pack
+    return [is_spend(txn, categories[txn["id"]]["category"], blocked) for txn in data["transactions"]]
+
+
+def spend_by_month(pack):
+    data, flags = pack[0], pack[3]
     month_spend, month_cnt = defaultdict(int), defaultdict(int)
-    for txn in data["transactions"]:
-        if not is_spend(txn, categories[txn["id"]]["category"], blocked):
+    for txn, flag in zip(data["transactions"], flags):
+        if not flag:
             continue
         month = txn["date"][:7]
         month_spend[month] += -txn["amount_cents"]
@@ -117,12 +123,12 @@ def one_paydown(goal, accounts):
 
 
 def category_rows(pack, disp):
-    data, categories, blocked = pack
+    data, categories, flags = pack[0], pack[1], pack[3]
     totals = defaultdict(int)
     if not disp:
         return []
-    for txn in data["transactions"]:
-        if not is_spend(txn, categories[txn["id"]]["category"], blocked) or txn["date"][:7] != disp:
+    for txn, flag in zip(data["transactions"], flags):
+        if not flag or txn["date"][:7] != disp:
             continue
         name = categories[txn["id"]]["category"] or "Uncategorized"
         totals[name] += -txn["amount_cents"]
@@ -144,10 +150,10 @@ def monthly_points(pack, disp, flex):
 
 
 def daily_spend(pack, disp):
-    data, categories, blocked = pack
+    data, flags = pack[0], pack[3]
     daily = defaultdict(int)
-    for txn in data["transactions"]:
-        if not is_spend(txn, categories[txn["id"]]["category"], blocked) or txn["date"][:7] != disp:
+    for txn, flag in zip(data["transactions"], flags):
+        if not flag or txn["date"][:7] != disp:
             continue
         daily[int(txn["date"][8:10])] += -txn["amount_cents"]
     return daily
@@ -160,13 +166,13 @@ def build_insights(data, cfg, rules=None):
     mark_applied(categories, threshold)
     apply_overrides(data, categories, rules or [])
     blocked = non_spend_names(cfg)
-    month_spend, month_cnt = spend_by_month(data, categories, blocked)
+    pack = (data, categories, blocked, spend_flags((data, categories, blocked)))
+    month_spend, month_cnt = spend_by_month(pack)
     disp = display_month(month_spend, month_cnt)
     worth = net_worth(data["accounts"])
     income, fixed_total, goal_total, flex = budget_parts(cfg)
     spent = month_spend.get(disp, 0)
     paydown = paydown_block(cfg, data["accounts"])
-    pack = (data, categories, blocked)
     by_category = category_rows(pack, disp)
     points, final_delta = monthly_points(pack, disp, flex)
     status = "under" if final_delta >= 0 else "over"

@@ -1,17 +1,14 @@
 """Fake public fixtures for the dashboard. No real balances."""
 import datetime
-import html
 import json
 import os
 import shutil
-import subprocess
-import tempfile
 
 from render import page
+from tests.browser_session import probe_page
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOW = datetime.datetime(2026, 1, 15, 12, 0, 0)
-PROBE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "probe.js")
 JOURNAL = "\n## 2026-01-04 — Sample note\n\n**Kept** the plan\n"
 
 
@@ -116,23 +113,6 @@ def render_at(dest, spec):
     return page(dest, NOW)
 
 
-def chrome_bin():
-    candidates = (
-        "/usr/bin/google-chrome-stable",
-        "/usr/bin/google-chrome",
-        "/usr/bin/chromium-browser",
-        "/usr/bin/chromium",
-    )
-    for candidate in candidates:
-        if os.path.exists(candidate) and os.access(candidate, os.X_OK):
-            return candidate
-    for name in ("google-chrome-stable", "google-chrome", "chromium-browser", "chromium"):
-        found = shutil.which(name)
-        if found:
-            return found
-    raise RuntimeError("chrome not found")
-
-
 def script_value(page_html, marker):
     start = page_html.index(marker) + len(marker)
     value, _end = json.JSONDecoder().raw_decode(page_html[start:])
@@ -140,25 +120,4 @@ def script_value(page_html, marker):
 
 
 def run_probe(page_html):
-    dest = tempfile.mkdtemp(prefix="wnac-probe-")
-    with open(PROBE) as handle:
-        probe = handle.read()
-    baked = page_html.replace("</body>", "<script>\n" + probe + "\n</script></body>", 1)
-    path = os.path.join(dest, "page.html")
-    with open(path, "w") as handle:
-        handle.write(baked)
-    cmd = [chrome_bin(), "--headless=new", "--disable-gpu", "--no-sandbox",
-           "--disable-dev-shm-usage", "--lang=en-US",
-           "--user-data-dir=" + os.path.join(dest, "profile"),
-           "--dump-dom", "file://" + path]
-    try:
-        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, check=False)
-        text, err = proc.stdout.decode(), proc.stderr.decode()
-    except subprocess.TimeoutExpired as exc:
-        text = (exc.stdout or b"").decode()
-        err = (exc.stderr or b"").decode()
-    start = text.find('<pre id="probe">')
-    end = text.find("</pre>", start)
-    if start < 0 or end < 0:
-        raise RuntimeError(err[-1500:] + "\n" + text[-1500:])
-    return json.loads(html.unescape(text[start + len('<pre id="probe">'):end]))
+    return probe_page(page_html)
