@@ -25,7 +25,7 @@ RULES = [
 ]
 
 def categorize_one(payee):
-    p = (payee or "").lower()
+    p = str(payee or "").lower()
     for rx, cat, conf in RULES:
         if re.search(rx, p):
             return {"category": cat, "confidence": conf, "reasoning": f"payee matches /{rx.split('|')[0]}/"}

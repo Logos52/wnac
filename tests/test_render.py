@@ -1,13 +1,12 @@
 """Page assembly from the renderer split in PR 13."""
 import io
-import json
 import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
 from render import main, page
-from tests.support import JOURNAL, NOW, render_at, sample_data, sample_ins, write_case
+from tests.support import JOURNAL, NOW, render_at, sample_data, sample_ins, script_value, write_case
 
 
 class RenderTest(unittest.TestCase):
@@ -27,10 +26,11 @@ class RenderTest(unittest.TestCase):
         assert not stale
         assert ".dialwrap" in html
         assert "--pace-under" in html
-        assert json.dumps(spec["data"]) in html
-        assert json.dumps(spec["ins"]) in html
-        assert "<strong>Kept</strong>" in html
-        assert "Sample note" in html
+        assert script_value(html, "const DATA = ") == spec["data"]
+        assert script_value(html, "const INS = ") == spec["ins"]
+        journal = script_value(html, "const JOURNAL = ")
+        assert "<strong>Kept</strong>" in journal[0]["html"]
+        assert journal[0]["title"] == "Sample note"
         assert NOW.strftime("%b %d, %Y %H:%M") in html
         assert "/*DATA*/" not in html
         assert "/*STAMP*/" not in html
@@ -47,8 +47,9 @@ class RenderTest(unittest.TestCase):
         text = "\n## 2026-01-04 — Sample note\n\n**Kept** the plan\n\n## 2026-02-01 - Next\n\nplain\n"
         spec = {"data": sample_data(), "ins": sample_ins(), "journal": text}
         html, _stale = render_at(self.dest, spec)
-        assert "Next" in html
-        assert "<p>plain</p>" in html
+        journal = script_value(html, "const JOURNAL = ")
+        assert [entry["title"] for entry in journal] == ["Sample note", "Next"]
+        assert "<p>plain</p>" in journal[1]["html"]
 
     def test_missing_journal_stays_empty(self):
         spec = {

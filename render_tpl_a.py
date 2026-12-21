@@ -48,7 +48,7 @@ function sidebar(){const s=el('div','sidebar');
   s.appendChild(el('div','grp','Accounts'));
   DATA.accounts.forEach(a=>{const r=el('div','acct');
     const dot=el('span','dot');dot.style.background = a.balance_cents<0?cssv('--debt-coral'):cssv('--accent-bright');
-    r.appendChild(dot);r.appendChild(el('span',null,a.name));
+    r.appendChild(dot);r.appendChild(el('span',null,esc(a.name||'')));
     const b=el('span','bal',money(a.balance_cents));r.appendChild(b);s.appendChild(r);});
   const f=el('div','foot');['Explore','Get help','Settings'].forEach(n=>{const a=el('a','',n);a.href='#';a.style.color=cssv('--text-secondary');a.style.padding='8px 10px';a.style.textDecoration='none';f.appendChild(a);});
   s.appendChild(f); return s;}
@@ -63,8 +63,12 @@ function ring(pct,color,label,sub){const sz=140,r=58,c=2*Math.PI*r;const off=c*(
     <text x="70" y="88" text-anchor="middle" fill="${cssv('--text-secondary')}" font-size="12">${sub}</text></svg>`;
   return w;}
 
+function spendSummary(c){const b=INS.budget||{spent_cents:0,flex_cents:0};
+  const big=el('div');big.innerHTML=`<div class="big">${money(b.spent_cents)} spent</div>
+    <div class="sub">vs ${money(b.flex_cents)} flex target · ${esc(INS.display_month)}</div>`;
+  c.appendChild(big);return c;}
 function followLine(){const c=card('Monthly spending','Transactions');
-  const pts=INS.monthly_line.points; const W=560,H=200,pad=14;
+  const pts=INS.monthly_line.points; if(!pts||pts.length<2){return spendSummary(c);} const W=560,H=200,pad=14;
   const maxV=Math.max(...pts.map(p=>Math.max(p.cum,p.ideal)),1);
   const X=i=>pad+(W-2*pad)*i/(pts.length-1); const Y=v=>H-pad-(H-2*pad)*v/maxV;
   const budget=INS.budget.flex_cents||1;
@@ -80,10 +84,10 @@ function followLine(){const c=card('Monthly spending','Transactions');
   const idl=`M ${X(0)} ${Y(pts[0].ideal)} L ${X(pts.length-1)} ${Y(pts[pts.length-1].ideal)}`;
   const last=pts[pts.length-1]; const endColor=lineColor(last.cum,last.ideal);
   const big=el('div');big.innerHTML=`<div class="big">${money(INS.budget.spent_cents)} spent</div>
-    <div class="sub">vs ${money(INS.budget.flex_cents)} flex target \\u00b7 ${INS.display_month}</div>`;
+    <div class="sub">vs ${money(INS.budget.flex_cents)} flex target \\u00b7 ${esc(INS.display_month)}</div>`;
   c.appendChild(big);
   const delta=INS.budget.final_delta_cents;
-  const callout=`<div style="position:absolute;right:18px;top:6px"><span class="pill" style="background:${endColor};color:${delta>=0?'#04210f':'#2a0606'}">${money(Math.abs(delta))} ${INS.budget.status}</span></div>`;
+  const callout=`<div style="position:absolute;right:18px;top:6px"><span class="pill" style="background:${endColor};color:${delta>=0?'#04210f':'#2a0606'}">${money(Math.abs(delta))} ${esc(INS.budget.status)}</span></div>`;
   let fillD=`M ${X(0)} ${Y(pts[0].cum)}`;
   for(let i=1;i<pts.length;i++) fillD+=` L ${X(i)} ${Y(pts[i].cum)}`;
   fillD+=` L ${X(pts.length-1)} ${H-pad} L ${X(0)} ${H-pad} Z`;
@@ -102,7 +106,7 @@ function categories(){const c=card('Top categories','Categories');
   list.slice(0,7).forEach(x=>{const r=el('div','row');
     const hue=catCol(x.category);
     const ic=el('span',null,catIcon(x.category));ic.style.cssText='width:22px;text-align:center;font-size:15px';
-    r.appendChild(ic);r.appendChild(el('span',null,x.category));
+    r.appendChild(ic);r.appendChild(el('span',null,esc(x.category||'')));
     const amt=el('span','amt sec',money(x.cents));amt.style.minWidth='64px';amt.style.textAlign='right';
     const bar=el('div','bar');const sp=el('span');sp.style.width=(100*x.cents/max)+'%';sp.style.background=hue;bar.appendChild(sp);
     r.appendChild(bar);r.appendChild(amt);c.appendChild(r);});
@@ -113,8 +117,8 @@ function categories(){const c=card('Top categories','Categories');
 
 function recent(){const c=card('Transactions to review','View all');
   INS.recent.forEach(t=>{const r=el('div','row');
-    const av=el('span',null,(t.payee||'?').slice(0,1).toUpperCase());
+    const av=el('span',null,esc((t.payee||'?').slice(0,1).toUpperCase()));
     av.style.cssText=`width:30px;height:30px;border-radius:50%;background:var(--surface-card-alt);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--text-secondary);font-size:13px`;
     r.appendChild(av);
-    const nm=el('span',null,t.payee);nm.style.overflow='hidden';nm.style.textOverflow='ellipsis';nm.style.whiteSpace='nowrap';nm.style.maxWidth='140px';r.appendChild(nm);
+    const nm=el('span',null,esc(t.payee||''));nm.style.overflow='hidden';nm.style.textOverflow='ellipsis';nm.style.whiteSpace='nowrap';nm.style.maxWidth='140px';r.appendChild(nm);
     if(t.category && t.applied){r.appendChild(catChip(t.category));}"""
