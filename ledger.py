@@ -1,4 +1,8 @@
-"""Budget math behind analyze.py."""
+"""Budget math behind analyze.py.
+
+Override rules are normalized once: non-text and blank rules drop, and match text is stripped.
+Rows and accounts that cannot be totaled are ignored. A valid ledger keeps the same totals.
+"""
 import calendar
 import datetime
 from collections import defaultdict
@@ -30,9 +34,63 @@ def mark_applied(categories, threshold):
         row["applied"] = bool(row["category"]) and row["confidence"] >= threshold
 
 
+def normalize_rules(rules):
+    if not isinstance(rules, list):
+        return []
+    out = []
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        raw = rule.get("match")
+        category = rule.get("category")
+        if not isinstance(raw, str) or not isinstance(category, str):
+            continue
+        raw = raw.strip()
+        category = category.strip()
+        if raw == "" or category == "":
+            continue
+        out.append({"match": raw, "category": category})
+    return out
+
+
+def usable_txn(txn):
+    if not isinstance(txn, dict):
+        return False
+    try:
+        hash(txn["id"])
+    except (KeyError, TypeError):
+        return False
+    if "payee" not in txn or "account" not in txn or "starting_balance" not in txn:
+        return False
+    if not isinstance(txn.get("date"), str):
+        return False
+    amount = txn.get("amount_cents")
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)):
+        return False
+    return True
+
+
+def usable_account(account):
+    if not isinstance(account, dict):
+        return False
+    if "name" not in account or "balance_cents" not in account:
+        return False
+    balance = account["balance_cents"]
+    if isinstance(balance, bool) or not isinstance(balance, (int, float)):
+        return False
+    return True
+
+
+def keep_usable(data):
+    accounts = [row for row in data.get("accounts") or [] if usable_account(row)]
+    transactions = [row for row in data.get("transactions") or [] if usable_txn(row)]
+    return {"accounts": accounts, "transactions": transactions}
+
+
 def apply_overrides(data, categories, rules):
+    normalized = normalize_rules(rules)
     for txn in data["transactions"]:
-        chosen = override_for(txn, rules)
+        chosen = override_for(txn, normalized)
         if chosen is not None:
             categories[txn["id"]] = chosen
 
@@ -152,6 +210,7 @@ def daily_spend(pack, disp):
 
 
 def build_insights(data, cfg, rules=None):
+    data = keep_usable(data)
     threshold = cfg.get("high_confidence_threshold", 0.8)
     categories = brain.categorize_and_narrate(data)["categories"]
     mark_applied(categories, threshold)

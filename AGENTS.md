@@ -8,6 +8,10 @@ Method public, money private. No real balances, transactions, or account details
 
 Comments inside an embedded page script are comments. Delete them without changing what the page does. Prove that with a diff of the built page, and cover that behavior with tests.
 
+## Verification
+
+`python3 scripts/verify.py` is the gate, locally and in CI. It checks syntax, rejects non-URL comments, runs the unittest suite, and fails if any test is skipped. Ledger and page invariants use seeded synthetic fixtures. Real balances stay out of the repository.
+
 ## Writing style
 
 Decision documents (PRDs, proposals, decision notes, memos) follow High-Signal Decision Writing. The canonical copy is `../llm-knowledge-base/02 - System/Writing Standards.md`. The digest is in `../AGENTS.md`. The standard asks for a verdict first, measured claims, a steelman of the rejected option, a price on your own recommendation, and falsifiable success criteria.
