@@ -5,6 +5,7 @@ from collections import defaultdict
 
 import brain
 from ledger_out import assemble
+from ledger_rows import keep_usable, normalize_rules
 
 
 def dollars_to_cents(amount):
@@ -31,8 +32,9 @@ def mark_applied(categories, threshold):
 
 
 def apply_overrides(data, categories, rules):
+    normalized = normalize_rules(rules)
     for txn in data["transactions"]:
-        chosen = override_for(txn, rules)
+        chosen = override_for(txn, normalized)
         if chosen is not None:
             categories[txn["id"]] = chosen
 
@@ -152,6 +154,7 @@ def daily_spend(pack, disp):
 
 
 def build_insights(data, cfg, rules=None):
+    data = keep_usable(data)
     threshold = cfg.get("high_confidence_threshold", 0.8)
     categories = brain.categorize_and_narrate(data)["categories"]
     mark_applied(categories, threshold)

@@ -10,6 +10,7 @@ import os
 import sys
 
 from ledger import build_insights
+from ledger_rows import usable_txn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -36,7 +37,7 @@ def write_report(out, data):
     flex, spent = budget["flex_cents"], budget["spent_cents"]
     final_delta, status = budget["final_delta_cents"], budget["status"]
     tops = ", ".join(f"{row['category']}:${row['cents'] / 100:,.0f}" for row in out["spending_by_category"][:6])
-    reviewable = [txn for txn in data["transactions"] if not txn["starting_balance"]]
+    reviewable = [txn for txn in data["transactions"] if usable_txn(txn) and not txn["starting_balance"]]
     sys.stdout.write(f"display_month={out['display_month']}  net=${(assets - debts) / 100:,.2f}  flex=${flex / 100:,.2f}  "
                      f"spent=${spent / 100:,.2f}  ({status} ${abs(final_delta) / 100:,.2f})\n")
     sys.stdout.write(f"top categories: {tops}\n")
