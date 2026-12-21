@@ -116,6 +116,29 @@ def render_at(dest, spec):
     return page(dest, NOW)
 
 
+def chrome_bin():
+    candidates = (
+        "/usr/bin/google-chrome-stable",
+        "/usr/bin/google-chrome",
+        "/usr/bin/chromium-browser",
+        "/usr/bin/chromium",
+    )
+    for candidate in candidates:
+        if os.path.exists(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    for name in ("google-chrome-stable", "google-chrome", "chromium-browser", "chromium"):
+        found = shutil.which(name)
+        if found:
+            return found
+    raise RuntimeError("chrome not found")
+
+
+def script_value(page_html, marker):
+    start = page_html.index(marker) + len(marker)
+    value, _end = json.JSONDecoder().raw_decode(page_html[start:])
+    return value
+
+
 def run_probe(page_html):
     dest = tempfile.mkdtemp(prefix="wnac-probe-")
     with open(PROBE) as handle:
@@ -124,7 +147,7 @@ def run_probe(page_html):
     path = os.path.join(dest, "page.html")
     with open(path, "w") as handle:
         handle.write(baked)
-    cmd = ["/usr/bin/google-chrome-stable", "--headless=new", "--disable-gpu", "--no-sandbox",
+    cmd = [chrome_bin(), "--headless=new", "--disable-gpu", "--no-sandbox",
            "--disable-dev-shm-usage", "--lang=en-US",
            "--user-data-dir=" + os.path.join(dest, "profile"),
            "--dump-dom", "file://" + path]

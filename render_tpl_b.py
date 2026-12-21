@@ -16,14 +16,15 @@ function hero(){const h=el('div','hero');
   fx.appendChild(el('div','big',money(b.flex_cents)));
   fx.appendChild(el('div','sub','flex budget \\u00b7 one number'));
   const meter=el('div');meter.style.marginTop='16px';
-  const pct=Math.min(100,100*b.spent_cents/b.flex_cents);
+  const pct=b.flex_cents?Math.min(100,100*b.spent_cents/b.flex_cents):(b.spent_cents?100:0);
   meter.innerHTML=`<div class="bar" style="height:10px"><span style="width:${pct}%;background:${fcolor}"></span></div>
-    <div class="sub" style="margin-top:8px">${money(b.spent_cents)} spent \\u00b7 <span style="color:${fcolor}">${money(Math.abs(b.final_delta_cents))} ${b.status}</span></div>`;
+    <div class="sub" style="margin-top:8px">${money(b.spent_cents)} spent \\u00b7 <span style="color:${fcolor}">${money(Math.abs(b.final_delta_cents))} ${esc(b.status)}</span></div>`;
   fx.appendChild(meter);h.appendChild(fx);
   const pd=card('Debt pay-down',null);const p=INS.paydown;
+  if(!p){pd.appendChild(el('div','sub','No pay-down goal'));h.appendChild(pd);return h;}
   const months=p.monthly_cents?Math.ceil(p.current_cents/p.monthly_cents):null;
   pd.appendChild(ring(p.progress, cssv('--debt-coral'), Math.round(p.progress*100)+'%', money(p.current_cents)+' left'));
-  pd.appendChild(el('div','sub',(p.name)+(months?` \\u00b7 ~${months} mo at ${money(p.monthly_cents)}/mo`:'')));
+  pd.appendChild(el('div','sub',esc(p.name)+(months?` \\u00b7 ~${months} mo at ${money(p.monthly_cents)}/mo`:'')));
   pd.lastChild.style.textAlign='center';pd.lastChild.style.marginTop='8px';
   h.appendChild(pd); return h;}
 
@@ -31,14 +32,14 @@ function insight(){const c=el('div','card');
   const hd=el('div','chead');hd.appendChild(el('h2',null,'Your money, today'));
   const lk=el('a','link','Open journal &rsaquo;');lk.href='#';lk.onclick=ev=>{ev.preventDefault();showView('journal');};hd.appendChild(lk);
   c.appendChild(hd);
-  c.appendChild(el('div','narr',INS.narrative));
+  c.appendChild(el('div','narr',esc(INS.narrative||'')));
   const chips=el('div');chips.style.marginTop='14px';chips.style.display='flex';chips.style.gap='8px';chips.style.flexWrap='wrap';
   [['AI blend','--accent-bright'],[`${INS.needs_review} to review`,'--chip-blue-fg'],[INS.budget.status==='under'?'on track':'over flex',INS.budget.status==='under'?'--pace-under':'--pace-budget']].forEach(([t,col])=>{
     const ch=el('span','chip',t);ch.style.color=cssv(col);ch.style.background=cssv('--surface-card-alt');chips.appendChild(ch);});
   c.appendChild(chips);return c;}
 
 function topbarEl(t,sub){const e=el('div','topbar');e.innerHTML='<h1>'+esc(t)+'</h1>'+(sub?'<span class="stamp">'+esc(sub)+'</span>':'');return e;}
-function avatarEl(p){const av=el('span',null,(p||'?').slice(0,1).toUpperCase());av.style.cssText='width:30px;height:30px;border-radius:50%;background:var(--surface-card-alt);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--text-secondary);font-size:13px;flex:0 0 30px';return av;}
+function avatarEl(p){const av=el('span',null,esc((p||'?').slice(0,1).toUpperCase()));av.style.cssText='width:30px;height:30px;border-radius:50%;background:var(--surface-card-alt);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--text-secondary);font-size:13px;flex:0 0 30px';return av;}
 function txView(){const v=el('div','view');v.id='view-transactions';v.style.display='none';
   const rows=DATA.transactions.filter(t=>!t.starting_balance);
   v.appendChild(topbarEl('Transactions',rows.length+' transactions'));

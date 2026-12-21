@@ -31,11 +31,18 @@ def journal_entries(here):
     path = os.path.expanduser(os.environ.get("WNAC_JOURNAL") or cfg.get("journal_path", "") or "")
     if path and os.path.exists(path):
         with open(path) as handle:
-            parts = re.split(r'\n## (\d{4}-\d{2}-\d{2}) [—-] (.+)', handle.read())
+            text = handle.read()
+        if not text.startswith("\n"):
+            text = "\n" + text
+        parts = re.split(r'\n## (\d{4}-\d{2}-\d{2}) [—-] (.+)', text)
         for k in range(1, len(parts) - 2, 3):
             journal.append({"date": parts[k], "title": parts[k + 1].strip(),
                             "html": md2html(parts[k + 2].strip())})
     return journal
+
+
+def js_embed(obj):
+    return json.dumps(obj).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
 
 def fill(bundle):
@@ -43,10 +50,10 @@ def fill(bundle):
     return (TEMPLATE
             .replace("/*TOKENS*/", bundle["tokens"])
             .replace("/*COMPONENT*/", COMPONENT_CSS)
-            .replace("/*DATA*/", json.dumps(bundle["data"]))
-            .replace("/*INS*/", json.dumps(bundle["ins"]))
-            .replace("/*CATHUE*/", json.dumps(CAT_HUE))
-            .replace("/*JOURNAL*/", json.dumps(bundle["journal"]))
+            .replace("/*DATA*/", js_embed(bundle["data"]))
+            .replace("/*INS*/", js_embed(bundle["ins"]))
+            .replace("/*CATHUE*/", js_embed(CAT_HUE))
+            .replace("/*JOURNAL*/", js_embed(bundle["journal"]))
             .replace("/*STAMP*/", stamp))
 
 
