@@ -24,10 +24,13 @@ RULES = [
     (r"electronic|store|\bshop",                   "Shopping",         0.70),
 ]
 
+COMPILED = tuple(
+    (re.compile(pattern), pattern, category, confidence) for pattern, category, confidence in RULES)
+
 def categorize_one(payee):
     p = str(payee or "").lower()
-    for rx, cat, conf in RULES:
-        if re.search(rx, p):
+    for cre, rx, cat, conf in COMPILED:
+        if cre.search(p):
             return {"category": cat, "confidence": conf, "reasoning": f"payee matches /{rx.split('|')[0]}/"}
     return {"category": None, "confidence": 0.0,
             "reasoning": "no rule matched — needs review", "alternates": ["Shopping", "Dining"]}
