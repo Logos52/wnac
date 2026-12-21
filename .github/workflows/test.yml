@@ -16,5 +16,7 @@ jobs:
         with:
           python-version: "3.12"
       - uses: browser-actions/setup-chrome@v1
+      - name: Syntax and comment gate
+        run: python3 scripts/check_no_comments.py
       - name: Unit tests
         run: python3 -m unittest discover -s tests

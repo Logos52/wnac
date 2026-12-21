@@ -7,7 +7,6 @@ PART = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 window.addEventListener('error',function(e){try{document.body.innerHTML='<pre style="color:#ff6b6b;background:#111;padding:24px;font:13px/1.6 ui-monospace,monospace;white-space:pre-wrap">WNAC error:\\n'+(e.message||'')+'\\n'+((e.error&&e.error.stack)||'')+'</pre>';}catch(_){}});
 const DATA = /*DATA*/;
 const INS = /*INS*/;
-const CAT_HUE = /*CATHUE*/;
 const JOURNAL = /*JOURNAL*/;
 const CHIP={orange:['--chip-orange-bg','--chip-orange-fg'],green:['--chip-green-bg','--chip-green-fg'],magenta:['--chip-magenta-bg','--chip-magenta-fg'],blue:['--chip-blue-bg','--chip-blue-fg'],purple:['--chip-purple-bg','--chip-purple-fg'],red:['--chip-red-bg','--chip-red-fg'],muted:['--surface-card-alt','--text-muted']};
 const CAT_STYLE={Dining:['orange','\\uD83C\\uDF54'],Coffee:['orange','\\u2615'],Groceries:['green','\\uD83E\\uDD51'],Clothing:['magenta','\\uD83D\\uDC55'],Shopping:['blue','\\uD83D\\uDECD'],Entertainment:['purple','\\uD83C\\uDFAE'],Subscriptions:['blue','\\uD83D\\uDCB3'],Travel:['orange','\\u2708'],Insurance:['blue','\\uD83D\\uDEE1'],Health:['blue','\\uD83D\\uDC8A'],Medical:['blue','\\uD83D\\uDC8A'],Transport:['orange','\\uD83D\\uDE95'],Fees:['red','\\uD83D\\uDCB8'],Transfer:['muted','\\uD83D\\uDD01'],Cash:['muted','\\uD83D\\uDCB5'],'Benefits':['green','\\uD83C\\uDF96']};

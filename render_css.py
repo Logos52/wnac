@@ -1,4 +1,4 @@
-"""Dashboard component CSS and category hues. Values are unchanged."""
+"""Dashboard component CSS. Values are unchanged."""
 COMPONENT_CSS = """
 *{box-sizing:border-box} html,body{margin:0}
 body{background:var(--surface-base);color:var(--text-primary);font-family:var(--font);
@@ -53,10 +53,3 @@ body{background:var(--surface-base);color:var(--text-primary);font-family:var(--
 .jbody code{background:var(--surface-card-alt);padding:1px 5px;border-radius:5px;font-size:12px}
 .jbody p{margin:8px 0}
 """
-CAT_HUE = {
- "Dining":"--chip-orange-fg","Coffee":"--hue-orange","Groceries":"--pace-under",
- "Clothing":"--chip-magenta-fg","Shopping":"--accent-bright","Insurance":"--accent",
- "Entertainment":"--chip-purple-fg","Travel":"--debt-coral","Medical":"--chip-blue-fg",
- "Fees":"--pace-budget","Subscriptions":"--chip-blue-fg","Benefits":"--pace-under",
- "Health":"--chip-blue-fg","Cash":"--text-secondary","Transfer":"--text-muted","Transport":"--hue-orange",
-}

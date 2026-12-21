@@ -54,6 +54,18 @@ class ParseOracleTest(unittest.TestCase):
         assert "&amp;" in found[0]["html"]
         assert "<b>" not in found[0]["html"]
 
+    def test_line_separators_stay_inside_json(self):
+        data = sample_data()
+        data["transactions"][0]["payee"] = "Cafe\u2028next"
+        ins = sample_ins()
+        ins["narrative"] = "Note\u2029end"
+        html, _stale = render_at(self.dest, {"data": data, "ins": ins})
+        assert "\u2028" not in html
+        assert "\u2029" not in html
+        decoded = script_value(html, "const DATA = ")
+        assert decoded["transactions"][0]["payee"] == "Cafe\u2028next"
+        assert script_value(html, "const INS = ")["narrative"] == "Note\u2029end"
+
     def test_script_close_stays_inside_json(self):
         data = sample_data()
         data["transactions"][0]["payee"] = "</script><b>Pwn</b>"
